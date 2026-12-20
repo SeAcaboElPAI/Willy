@@ -1,0 +1,64 @@
+/* StudyForge Pro - Custom Styles */
+.perspective-1000 { perspective: 1200px; }
+.transform-style-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 { transform: rotateY(180deg); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #090d16; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+
+.cloze-blank {
+    display: inline-block;
+    min-width: 64px;
+    padding: 0 8px;
+    margin: 0 2px;
+    border-bottom: 2px dashed #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+    border-radius: 4px;
+    font-weight: 700;
+}
+.cloze-revealed {
+    display: inline-block;
+    padding: 0 6px;
+    margin: 0 2px;
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+.heatmap-cell {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    transition: transform 0.15s ease;
+}
+.heatmap-cell:hover { transform: scale(1.18); }
+
+kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+}
