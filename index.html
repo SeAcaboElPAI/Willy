@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyForge Pro | Redactor de Flashcards & Suite de Estudio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        studio: { bg: '#090d16', card: '#111827', border: '#1f2937' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-studio-bg text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-studio-card/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg">
+                    <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-none">StudyForge <span class="text-sky-400">Pro</span></h1>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wider mt-0.5">Flashcards • SM-2 • Pomodoro • Notas</p>
+                </div>
+            </div>
+
+            <nav class="hidden lg:flex items-center gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+                <button id="nav-editor" data-tab="editor" class="px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-sky-600 text-white transition">
+                    <i data-lucide="square-pen" class="w-3.5 h-3.5"></i> Redactor Pro
+                </button>
+                <button id="nav-study" data-tab="study" class="px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                    <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i> Estudiar (SM-2)
+                </button>
+                <button id="nav-pomodoro" data-tab="pomodoro" class="px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i> Pomodoro
+                </button>
+                <button id="nav-notes" data-tab="notes" class="px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                    <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i> Apuntes
+                </button>
+                <button id="nav-analytics" data-tab="analytics" class="px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Analíticas
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <label class="cursor-pointer text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-2 rounded-lg border border-slate-700 flex items-center gap-1 transition" title="Importar Backup JSON">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <input id="global-import-input" type="file" accept=".json" class="hidden">
+                </label>
+                <button id="btn-global-export" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1.5 transition" title="Exportar Backup JSON">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Backup</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile nav -->
+        <div class="lg:hidden flex overflow-x-auto px-4 pb-2.5 gap-2 no-scrollbar">
+            <button data-tab="editor" class="mob-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white">Redactor</button>
+            <button data-tab="study" class="mob-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">Estudiar</button>
+            <button data-tab="pomodoro" class="mob-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">Pomodoro</button>
+            <button data-tab="notes" class="mob-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">Apuntes</button>
+            <button data-tab="analytics" class="mob-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">Analíticas</button>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7">
+
+        <!-- ================================================= -->
+        <!-- 1. REDACTOR PRO DE FLASHCARDS                     -->
+        <!-- ================================================= -->
+        <section id="section-editor" class="space-y-6 animate-fade-in">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold">Redactor Pro de Flashcards</h2>
+                    <p class="text-slate-400 text-sm">Soporta **negrita**, *cursiva*, \`código\`, tarjetas Cloze (<code class="text-sky-300">{{c1::hueco}}</code>), etiquetas, importación masiva y exportación para Anki.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="new-deck-name" type="text" placeholder="Nuevo mazo..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs outline-none w-40">
+                    <button id="btn-deck-create" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg text-xs font-semibold">+ Mazo</button>
+                    <button id="btn-ed-export-csv" class="bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 px-3 py-2 rounded-lg text-xs font-semibold">Exportar Anki CSV</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Formulario + Preview -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-studio-card border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] uppercase font-semibold text-slate-400 mb-1">Mazo</label>
+                                <select id="ed-deck" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] uppercase font-semibold text-slate-400 mb-1">Tipo</label>
+                                <select id="ed-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none">
+                                    <option value="basic">Básica (Anverso / Reverso)</option>
+                                    <option value="cloze">Cloze (Huecos ocultos)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] uppercase font-semibold text-slate-400">Anverso / Enunciado</label>
+                                <button id="btn-ed-cloze" class="text-[11px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30">
+                                    + Ocultar selección (Cloze)
+                                </button>
+                            </div>
+                            <textarea id="ed-front" rows="3" placeholder="Ej: ¿Cuál es la complejidad temporal de **búsqueda binaria**?" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] uppercase font-semibold text-slate-400 mb-1">Reverso / Explicación extra</label>
+                            <textarea id="ed-back" rows="3" placeholder="Ej: `O(log n)` porque divide el espacio de búsqueda a la mitad en cada paso." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] uppercase font-semibold text-slate-400 mb-1">Etiquetas (separadas por coma)</label>
+                            <input id="ed-tags" type="text" placeholder="examen, tema1, algoritmos" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none">
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button id="btn-ed-save" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Guardar Tarjeta
+                            </button>
+                            <button id="btn-ed-clear" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">Limpiar</button>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview -->
+                    <div class="bg-studio-card border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <h3 class="text-[11px] uppercase font-semibold text-slate-400">Vista Previa en Vivo</h3>
+                        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-3.5">
+                            <span class="text-[10px] text-sky-400 uppercase font-bold">Anverso</span>
+                            <div id="ed-preview-front" class="text-sm mt-1"></div>
+                        </div>
+                        <div class="bg-slate-900 border border-emerald-500/30 rounded-xl p-3.5">
+                            <span class="text-[10px] text-emerald-400 uppercase font-bold">Reverso</span>
+                            <div id="ed-preview-back" class="text-sm mt-1 text-slate-200"></div>
+                        </div>
+                    </div>
+
+                    <!-- Importación Masiva -->
+                    <div class="bg-studio-card border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <h3 class="text-[11px] uppercase font-semibold text-slate-400">Importación Masiva Rápida</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="ed-import-deck" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs outline-none"></select>
+                            <select id="ed-import-sep" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs outline-none">
+                                <option value=";">Separador: ;</option>
+                                <option value="::">Separador: ::</option>
+                                <option value="tab">Separador: Tab</option>
+                            </select>
+                        </div>
+                        <textarea id="ed-bulk-text" rows="3" placeholder="Pregunta 1; Respuesta 1&#10;Pregunta 2; Respuesta 2" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs font-mono outline-none"></textarea>
+                        <button id="btn-ed-bulk-import" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 rounded-lg text-xs font-semibold">Importar Líneas</button>
+                    </div>
+                </div>
+
+                <!-- Lista y Buscador -->
+                <div class="lg:col-span-7 bg-studio-card border border-slate-800 rounded-2xl p-5 flex flex-col space-y-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="ed-search" type="text" placeholder="Buscar por texto o etiqueta..." class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs outline-none">
+                        <select id="ed-filter-deck" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none"></select>
+                        <span id="ed-count" class="text-xs text-slate-400 font-mono px-2">0 tarjetas</span>
+                    </div>
+                    <div id="ed-cards-list" class="space-y-2.5 max-h-[760px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- 2. ESTUDIAR (SM-2)                                -->
+        <!-- ================================================= -->
+        <section id="section-study" class="space-y-6 hidden animate-fade-in">
+            <div class="bg-studio-card border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <select id="st-deck" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs outline-none"></select>
+                    <label class="flex items-center gap-1.5 text-xs text-slate-300"><input id="st-due-only" type="checkbox" checked class="accent-sky-500"> Solo pendientes</label>
+                    <label class="flex items-center gap-1.5 text-xs text-slate-300"><input id="st-shuffle" type="checkbox" checked class="accent-sky-500"> Mezclar</label>
+                    <label class="flex items-center gap-1.5 text-xs text-slate-300"><input id="st-reverse" type="checkbox" class="accent-sky-500"> Invertir</label>
+                </div>
+                <button id="btn-st-start" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-1.5 rounded-lg text-xs font-semibold">Iniciar / Reiniciar</button>
+            </div>
+
+            <div class="max-w-2xl mx-auto space-y-5">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span id="st-counter">0 tarjetas en cola</span>
+                    <span class="hidden sm:inline">Atajos: <kbd>Espacio</kbd> voltear • <kbd>1</kbd>-<kbd>4</kbd> calificar</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="st-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+                </div>
+
+                <div id="st-card-scene" class="w-full h-80 perspective-1000 cursor-pointer select-none">
+                    <div id="st-card-inner" class="w-full h-full relative transform-style-3d">
+                        <div class="absolute inset-0 bg-studio-card border border-slate-700 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-2xl backface-hidden">
+                            <span id="st-meta" class="text-[11px] text-sky-400 font-mono mb-4">General</span>
+                            <div id="st-front" class="text-xl sm:text-2xl font-semibold text-white leading-relaxed overflow-y-auto max-h-52"></div>
+                            <span class="absolute bottom-4 text-[11px] text-slate-500">Clic o Espacio para ver respuesta</span>
+                        </div>
+                        <div class="absolute inset-0 bg-slate-900 border border-sky-500/70 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-2xl backface-hidden rotate-y-180 overflow-y-auto">
+                            <span class="text-[10px] uppercase tracking-widest text-emerald-400 font-bold mb-3">Respuesta</span>
+                            <div id="st-back" class="text-base sm:text-lg text-slate-100 leading-relaxed"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="st-rate-buttons" class="grid grid-cols-4 gap-2.5">
+                    <button data-study-rate="1" class="py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/70 text-rose-100 text-xs font-semibold transition flex flex-col items-center">
+                        <span>Otra vez</span><span id="st-int-1" class="text-[10px] opacity-75 mt-0.5">1d</span>
+                    </button>
+                    <button data-study-rate="3" class="py-3 rounded-xl bg-amber-950/70 hover:bg-amber-900 border border-amber-700/70 text-amber-100 text-xs font-semibold transition flex flex-col items-center">
+                        <span>Difícil</span><span id="st-int-3" class="text-[10px] opacity-75 mt-0.5">1d</span>
+                    </button>
+                    <button data-study-rate="4" class="py-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/70 text-emerald-100 text-xs font-semibold transition flex flex-col items-center">
+                        <span>Bien</span><span id="st-int-4" class="text-[10px] opacity-75 mt-0.5">6d</span>
+                    </button>
+                    <button data-study-rate="5" class="py-3 rounded-xl bg-sky-950/70 hover:bg-sky-900 border border-sky-700/70 text-sky-100 text-xs font-semibold transition flex flex-col items-center">
+                        <span>Fácil</span><span id="st-int-5" class="text-[10px] opacity-75 mt-0.5">8d</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- 3. POMODORO PRO                                   -->
+        <!-- ================================================= -->
+        <section id="section-pomodoro" class="hidden animate-fade-in">
+            <div class="max-w-xl mx-auto bg-studio-card border border-slate-800 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
+                <div class="flex justify-center gap-2">
+                    <button data-pomo-mode="focus" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white">Enfoque</button>
+                    <button data-pomo-mode="short" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Descanso corto</button>
+                    <button data-pomo-mode="long" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Descanso largo</button>
+                </div>
+
+                <div>
+                    <p id="pomo-mode-label" class="text-xs uppercase tracking-widest text-sky-400 font-bold mb-2">Sesión de Enfoque</p>
+                    <div id="pomo-display" class="text-7xl sm:text-8xl font-mono font-bold tracking-tight text-white">25:00</div>
+                </div>
+
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="pomo-bar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-500" style="width:0%"></div>
+                </div>
+
+                <div class="flex justify-center gap-3">
+                    <button id="btn-pomo-toggle" class="px-8 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm flex items-center gap-2 shadow-lg">
+                        <i data-lucide="play" class="w-4 h-4"></i> Iniciar
+                    </button>
+                    <button id="btn-pomo-reset" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold">Reiniciar</button>
+                </div>
+
+                <div class="pt-5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+                    <span>Completados hoy: <strong id="pomo-today-count" class="text-emerald-400 font-mono">0</strong></span>
+                    <div class="flex items-center gap-2">
+                        <input id="pomo-focus-min" type="number" min="1" max="120" class="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-white">
+                        <input id="pomo-short-min" type="number" min="1" max="60" class="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-white">
+                        <input id="pomo-long-min" type="number" min="1" max="60" class="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-white">
+                        <button id="btn-pomo-save-cfg" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Aplicar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- 4. APUNTES RÁPIDOS -> FLASHCARDS                  -->
+        <!-- ================================================= -->
+        <section id="section-notes" class="hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 bg-studio-card border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs uppercase font-bold text-slate-400">Mis Apuntes</h3>
+                        <button id="btn-note-new" class="text-xs px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold">+ Nota</button>
+                    </div>
+                    <div id="notes-list" class="space-y-2 max-h-[500px] overflow-y-auto"></div>
+                </div>
+
+                <div class="lg:col-span-8 bg-studio-card border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <input id="note-title" type="text" placeholder="Título del apunte..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-base font-bold outline-none">
+                    <textarea id="note-content" rows="13" placeholder="Escribe apuntes usando líneas 'Concepto: Definición' para convertirlas a flashcards con un clic..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-sm leading-relaxed outline-none font-sans"></textarea>
+                    <div class="flex flex-wrap justify-between gap-2">
+                        <button id="btn-note-delete" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 text-rose-200 border border-rose-800/50 text-xs font-semibold">Eliminar</button>
+                        <div class="flex gap-2">
+                            <button id="btn-note-to-cards" class="px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">Convertir a Flashcards</button>
+                            <button id="btn-note-save" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">Guardar Nota</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- 5. ANALÍTICAS & HEATMAP                           -->
+        <!-- ================================================= -->
+        <section id="section-analytics" class="space-y-6 hidden animate-fade-in">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-studio-card border border-slate-800 rounded-2xl p-5">
+                    <p class="text-[11px] uppercase text-slate-400 font-semibold">Total Tarjetas</p>
+                    <p id="an-total-cards" class="text-2xl font-bold font-mono mt-1">0</p>
+                </div>
+                <div class="bg-studio-card border border-slate-800 rounded-2xl p-5">
+                    <p class="text-[11px] uppercase text-slate-400 font-semibold">Pendientes Hoy</p>
+                    <p id="an-due-cards" class="text-2xl font-bold font-mono text-amber-400 mt-1">0</p>
+                </div>
+                <div class="bg-studio-card border border-slate-800 rounded-2xl p-5">
+                    <p class="text-[11px] uppercase text-slate-400 font-semibold">Racha Actual</p>
+                    <p id="an-streak" class="text-2xl font-bold font-mono text-emerald-400 mt-1">0 d</p>
+                </div>
+                <div class="bg-studio-card border border-slate-800 rounded-2xl p-5">
+                    <p class="text-[11px] uppercase text-slate-400 font-semibold">Nivel & XP</p>
+                    <p id="an-xp" class="text-2xl font-bold font-mono text-sky-400 mt-1">Nv. 1 (0 XP)</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-studio-card border border-slate-800 rounded-2xl p-5">
+                    <h3 class="text-sm font-semibold mb-3 text-slate-300">Madurez del mazo</h3>
+                    <div class="h-60 relative"><canvas id="chart-maturity"></canvas></div>
+                </div>
+                <div class="bg-studio-card border border-slate-800 rounded-2xl p-5">
+                    <h3 class="text-sm font-semibold mb-3 text-slate-300">Distribución de calificaciones</h3>
+                    <div class="h-60 relative"><canvas id="chart-ratings"></canvas></div>
+                </div>
+            </div>
+
+            <div class="bg-studio-card border border-slate-800 rounded-2xl p-5">
+                <h3 class="text-sm font-semibold mb-3 text-slate-300">Actividad de los últimos 28 días</h3>
+                <div id="analytics-heatmap" class="grid grid-cols-7 sm:grid-cols-14 gap-2 max-w-2xl"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+        StudyForge Pro • Suite modular para estudiantes • 100% local y lista para GitHub Pages
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
